@@ -12,3 +12,6 @@ results/*
 !results/linux-20261218-nsh-0.10.1/
 !results/linux-20261218-before-d3655d3/
 !results/linux-20261218-COMPARE.md
+!results/macos-20261219-nsh-0.10.1/
+!results/macos-20261219-before-d3655d3/
+!results/macos-20261219-COMPARE.md
