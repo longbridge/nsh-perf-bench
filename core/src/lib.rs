@@ -882,12 +882,14 @@ impl Metrics {
                 a.latency.push(ms);
             }
         }
-        // 提交版本确认：UI 线程在这一帧开始前应用了包含它的批次
+        // 提交版本确认：UI 线程在这一帧的工作结束前应用了包含它的批次。macOS 原生宿主的
+        // 帧钩子从 drain / tick 入口算起，批次在这段工作之中应用、随后的 Core Animation 提交上屏，
+        // 所以比较的是帧结束而不是帧开始；GTK / GPUI 的绘制阶段不会应用批次，两者等价
         let probe = self.probe.get();
         while let Some(it) = q.front() {
             let Some(naive) = it.naive else { break };
             let ok = match (probe, it.target) {
-                (Some(p), Some(n)) => (p.ui_applied_at)(n).is_some_and(|t| t <= draw_start),
+                (Some(p), Some(n)) => (p.ui_applied_at)(n).is_some_and(|t| t <= draw_end),
                 _ => true,
             };
             if !ok {
@@ -1128,6 +1130,27 @@ mod tests {
     }
 
     /// 同线程应用并绘制（GPUI）：没有探针时两种口径一致
+    /// macOS 原生宿主：帧钩子从 drain 入口算起，批次在这一帧的工作之中应用，这一帧就包含它
+    /// （T-H0218：按帧开始比较时，每次选中都算到了下一次选中的帧，约 200 ms）
+    #[test]
+    fn commit_applied_inside_the_frame_work_counts_for_that_frame() {
+        let m = metrics(true);
+        SUBMITTED.store(20, Ordering::SeqCst);
+        m.on_trigger();
+        let (applied, target) = {
+            let q = m.applied.lock().unwrap();
+            let it = q.front().unwrap();
+            (it.applied_at, it.target.unwrap())
+        };
+        let start = applied + MS;
+        UI_APPLIED.lock().unwrap().push((target, start + MS));
+        m.on_draw(start, start + 3 * MS, None);
+        let (naive, verified, early) = link(&m);
+        assert_eq!(naive.len(), 1);
+        assert_eq!(verified.len(), 1, "批次在帧内应用，帧结束时已上屏");
+        assert!(early.is_empty());
+    }
+
     #[test]
     fn without_probe_verified_equals_applied_link() {
         let m = metrics(false);
