@@ -365,7 +365,8 @@ fn main() {
         };
         let d2 = driver.clone();
         let items = Arc::new(bench_core::items(50_000));
-        let (_window, view) = gpui_kit::open_window(opts, cx, move |_, cx| {
+        // gpui-kit 1.0：open_window 异步返回窗口与视图，窗口建好后再接推送、动作与帧指标
+        let window = gpui_kit::open_window(opts, cx, move |_, cx| {
             cx.new(|_| Bench {
                 changed: vec![None; feed.rows.len()],
                 rows: feed.rows.clone(),
@@ -384,8 +385,10 @@ fn main() {
                 total: 0,
                 items,
             })
-        })
-        .expect("window");
+        });
+        cx.spawn(async move |cx| {
+        let (_window, view) = window.await.expect("window");
+        let _ = cx.update(move |cx| {
 
         // 推送：一批一更新
         let metrics = driver.metrics.clone();
@@ -507,6 +510,9 @@ fn main() {
                     break;
                 }
             }
+        })
+        .detach();
+        });
         })
         .detach();
     });

@@ -3,6 +3,7 @@
 # 需要亮屏、窗口可见；运行期间不要操作电脑。
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export PATH="$PATH:/usr/sbin:/sbin"
 N=${1:-3}
 SC=${SCENARIOS:-quotes animation interaction compute}
 IM=${IMPLS:-rust nsh hybrid rustui}
@@ -40,7 +41,7 @@ out, count, scenarios, impls = sys.argv[1:]
 def command(*args):
     p = subprocess.run(args, text=True, capture_output=True)
     return p.stdout.strip() if p.returncode == 0 else 'unavailable'
-files = ['Cargo.lock', 'nsh-app/Cargo.lock', 'patches/nsh-001-reset-runaway-count.patch', 'patches/nsh-002-perf-diagnostics.patch', 'patches/nsh-003-windows-diagnostics.patch']
+files = ['Cargo.lock', 'nsh-app/Cargo.lock'] + sorted(str(p) for p in pathlib.Path('patches').glob('*.patch'))
 if 'rust' in impls.split(): files.append('target/release/bench-rust')
 if set(impls.split()) - {'rust'}: files.append('target-nsh/release/bench-nsh')
 if set(impls.split()) & {'nsh', 'hybrid', 'nsh-gpui', 'hybrid-gpui'}: files.append('nsh-app/out/app/bundle.nshc')
@@ -55,7 +56,7 @@ meta = dict(platform=platform.platform(), system=platform.system(),
 pathlib.Path(out, 'metadata.json').write_text(json.dumps(meta, indent=2) + '\n')
 PY
 case "$(uname -s)" in
-  Darwin) { pmset -g batt | head -1; sysctl -n machdep.cpu.brand_string; sw_vers; } > "$OUT/env.txt" ;;
+  Darwin) { pmset -g batt | head -1; sysctl -n hw.model machdep.cpu.brand_string; sw_vers; system_profiler SPDisplaysDataType | grep -E 'Resolution|UI Looks like|Main Display|Display Asleep' || true; } > "$OUT/env.txt" ;;
   Linux) { uname -srmo; if command -v lscpu >/dev/null; then lscpu; fi; if command -v lspci >/dev/null; then lspci | grep -Ei 'VGA|3D|Display' || true; fi; } > "$OUT/env.txt" ;;
   *) uname -srmo > "$OUT/env.txt" ;;
 esac
@@ -78,7 +79,9 @@ for s in $SC; do
       [[ $impl == *-gpui ]] && backend=gpui
       log="$OUT/run$i-$s-$impl.log"
       # 保留完整 stderr 和退出码；首帧一直不来时最多等待 180 秒。
-      if ! BENCH_BACKEND=$backend BENCH_MODE=$mode BENCH_SCENARIO=$s BENCH_OUT=$OUT/run$i python3 - "${cmd[@]}" > "$log" 2>&1 <<'PY'
+      # BENCH_WRAP：包在每次计时运行外面的命令，例如 BENCH_WRAP="noop bench --"（测量期间暂停同机其他任务）
+      read -r -a wrap <<< "${BENCH_WRAP:-}"
+      if ! BENCH_BACKEND=$backend BENCH_MODE=$mode BENCH_SCENARIO=$s BENCH_OUT=$OUT/run$i ${wrap[@]+"${wrap[@]}"} python3 - "${cmd[@]}" > "$log" 2>&1 <<'PY'
 import subprocess, sys
 try:
     sys.exit(subprocess.run(sys.argv[1:], timeout=180).returncode)

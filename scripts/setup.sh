@@ -1,21 +1,20 @@
 #!/bin/bash
-# 准备基准用的 NSH：实测版本 d3655d3 + PR #282 补丁（Rust 组件累计约 100 万次更新后冻结的修复），放在 vendor/nsh。
+# 准备基准用的 NSH：v0.10.1（与 crates.io 上的 0.10.1 同源）+ 诊断补丁，放在 vendor/nsh。
 # 再构建 NSH CLI（打 TSX 包用）、两个基准程序。用法：scripts/setup.sh
 set -e
 cd "$(dirname "$0")/.."
-NSH_REV=d3655d3
+NSH_REV=v0.10.1
 if [ ! -d vendor/nsh/.git ]; then
   git clone https://github.com/longbridge/nsh.git vendor/nsh
 fi
-git -C vendor/nsh fetch -q origin
+git -C vendor/nsh fetch -q --tags origin
 git -C vendor/nsh checkout -q -f "$NSH_REV"
 # 补丁新增的文件（nsh-core/src/diag.rs）不随 checkout 还原，先清掉，重跑时补丁才能再打上
 git -C vendor/nsh clean -fdq
-git -C vendor/nsh apply "$PWD/patches/nsh-001-reset-runaway-count.patch"
-# 诊断计数器、提交版本探针与 A/B 开关（宿主代码依赖其中的 nsh_core::diag；开关默认关闭，行为同上）
-git -C vendor/nsh apply "$PWD/patches/nsh-002-perf-diagnostics.patch"
-# 同样的诊断接到 Windows 原生后端（nsh-platform-windows；非 Windows 上不参与编译）
-git -C vendor/nsh apply "$PWD/patches/nsh-003-windows-diagnostics.patch"
+# nsh-001（Rust 组件累计约 100 万次更新后冻结）已在上游修复（end_updates 里 reset_runs），0.10.1 不再需要
+# 诊断计数器、提交版本探针与帧钩子（宿主代码依赖其中的 nsh_core::diag）。0.10.1 版只接了引擎提交与
+# macOS 原生后端；Linux / Windows 后端的帧钩子（旧版 nsh-002 / nsh-003）尚未移植
+git -C vendor/nsh apply "$PWD/patches/nsh-0.10-perf-diagnostics.patch"
 # NSH 仓库的 rust-toolchain.toml 会触发 rustup 升级并装移动端 target，这里固定用本机 stable
 export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-stable}
 cargo build --release --manifest-path vendor/nsh/Cargo.toml -p nsh-cli

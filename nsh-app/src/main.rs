@@ -16,7 +16,8 @@ use std::time::Duration;
 
 use bench_core::{Batch, Driver};
 use futures::StreamExt;
-use nsh_core::ui::prelude::*;
+use nsh_core::prelude::*;
+use nsh_core::prelude::Registry;
 use nsh_platform_gpui::gpui::{self, AppContext as _, Bounds, Focusable as _, TitlebarOptions, WindowBounds, WindowOptions, px, size};
 use nsh_platform_gpui::{App as NshApp, AppOptions, AppView, Bundle};
 
@@ -478,14 +479,14 @@ fn main() {
 /// nsh-platform-gpui 宿主：帧指标来自 GPUI profiler
 fn run_gpui(driver: Arc<Driver>, bundle_path: PathBuf) {
     gpui::profiler::set_trace_enabled(true);
-    nsh_platform_gpui::set_ui_sets(vec![nsh_ui_mobile::registry(), registry()]);
+    nsh_platform_gpui::set_ui_sets(vec![nsh_base::registry(), registry()]);
     gpui_platform::application().run(move |cx| {
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1600.), px(1000.)), cx))),
             titlebar: Some(TitlebarOptions { title: Some("bench · NSH TSX".into()), ..Default::default() }),
             ..Default::default()
         };
-        cx.open_window(options, |window, cx| {
+        cx.open_window(options, move |window, cx| {
             let app = if rustui_mode() {
                 NshApp::Rust(nsh_platform_gpui::Root::of::<rustui::BenchRoot>())
             } else {
@@ -500,7 +501,7 @@ fn run_gpui(driver: Arc<Driver>, bundle_path: PathBuf) {
             window.focus(&view.focus_handle(cx), cx);
             view
         })
-        .expect("window");
+        .detach();
         cx.activate(true);
 
         // 帧指标：每 50ms 收一次 profiler 事件；压测结束后退出

@@ -1,9 +1,6 @@
 // 技术选型基准 · NSH TSX 版：与 Rust 版同场景、同数据、同动作节奏（见 bench-core::schedule）。
 // quotes：500 行行情表 + 盘口 + 逐笔；animation：JS 逐帧驱动 / 原生动画值；interaction：选行、切页签、搜索过滤；compute：重计算。
-import { batch, cleanup, mount, signal, Text, View, type Signal, type YNode } from "nsh";
-import { List } from "nsh/list";
-import { nativeModule } from "nsh/native";
-import { Animated, createAnimatedValue, Easing } from "nsh/animated";
+import { Animated, batch, cleanup, createAnimatedValue, Easing, List, mount, nativeModule, signal, Text, View, type ListRef, type Signal } from "nsh";
 import * as W from "./work";
 
 interface Row { idx: number; code: string; name: string; last: number; prev: number; vol: number; turnover: number; high: number; low: number; bid: number; ask: number }
@@ -237,7 +234,7 @@ setInterval(() => {
 
 function Txt(props: { children: unknown; w: number; right?: boolean; color?: string; bg?: string }) {
   return (
-    <Text numberOfLines={1} style={{ width: props.w, paddingHorizontal: 4, fontSize: 12, textAlign: props.right ? "right" : "left", color: props.color ?? C.fg, backgroundColor: props.bg, ...NUM }}>
+    <Text style={{ numberOfLines: 1, width: props.w, paddingHorizontal: 4, fontSize: 12, textAlign: props.right ? "right" : "left", color: props.color ?? C.fg, backgroundColor: props.bg, ...NUM }}>
       {props.children as string}
     </Text>
   );
@@ -359,7 +356,7 @@ function Trades() {
 const HEAD: [string, number, boolean][] = [["代码", 80, false], ["名称", 110, false], ["最新价", 80, true], ["涨跌", 70, true], ["涨跌幅", 70, true], ["成交量", 100, true], ["成交额", 110, true], ["最高", 80, true], ["最低", 80, true], ["买一/卖一", 130, true]];
 
 function Quotes() {
-  let list: YNode | undefined;
+  let list: ListRef | undefined;
   let ix = 0;
   let running = false;
   // 自动滚动：与 Rust 版一样只在滚动阶段逐帧、每帧滚一行（严格定位到顶部）；其他时间不跑 rAF
