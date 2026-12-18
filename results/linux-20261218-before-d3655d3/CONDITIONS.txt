@@ -1,0 +1,7 @@
+Host: huacnlee-omarchy-lb, ASUS PRIME Z890-P WIFI, Intel Core Ultra 7 270K Plus (24 threads), Intel Arrow Lake-S iGPU
+OS: Omarchy (Arch), Linux 7.3.6-17-omarchy, Hyprland 0.57.2
+Display: LG HDR 4K, 3840x2160 @ 60 Hz (DPMS forced on during the runs); window 1600x1000 floating
+Power: desktop (mains), cpufreq governor powersave
+Runs: 1 per implementation (scripts/run.sh 1), every timed program wrapped in `noop bench --` (other agents paused)
+Versions: NSH v0.10.1 (+ patches/nsh-0.10-perf-diagnostics.patch); gpui-fast 0.1.23, gpui-fast-platform 0.1.23, gpui-component (gpui-kit) 1.0.0 (latest on crates.io on 2026-12-18)
+Before: repo main d3359cc, NSH d3655d3 (+ nsh-001/002/003), same host, same session, right after

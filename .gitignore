@@ -9,3 +9,6 @@ results/*
 !results/20261021-combined/
 !results/linux-20261021-192842/
 !results/20261021-212102/
+!results/linux-20261218-nsh-0.10.1/
+!results/linux-20261218-before-d3655d3/
+!results/linux-20261218-COMPARE.md
