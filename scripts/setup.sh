@@ -12,8 +12,8 @@ git -C vendor/nsh checkout -q -f "$NSH_REV"
 # 补丁新增的文件（nsh-core/src/diag.rs）不随 checkout 还原，先清掉，重跑时补丁才能再打上
 git -C vendor/nsh clean -fdq
 # nsh-001（Rust 组件累计约 100 万次更新后冻结）已在上游修复（end_updates 里 reset_runs），0.10.1 不再需要
-# 诊断计数器、提交版本探针与帧钩子（宿主代码依赖其中的 nsh_core::diag）。0.10.1 版只接了引擎提交与
-# macOS 原生后端；Linux / Windows 后端的帧钩子（旧版 nsh-002 / nsh-003）尚未移植
+# 诊断计数器、提交版本探针与帧钩子（宿主代码依赖其中的 nsh_core::diag）。0.10.1 版接了引擎提交、
+# macOS 与 Linux 原生后端；Windows 后端的帧钩子（旧版 nsh-003）尚未移植
 git -C vendor/nsh apply "$PWD/patches/nsh-0.10-perf-diagnostics.patch"
 # NSH 仓库的 rust-toolchain.toml 会触发 rustup 升级并装移动端 target，这里固定用本机 stable
 export RUSTUP_TOOLCHAIN=${RUSTUP_TOOLCHAIN:-stable}

@@ -130,10 +130,10 @@ index 000000000..23e82d882
 +        f(start, end);
 +    }
 +}
-diff --git a/crates/nsh-core/src/lib.rs b/crates/nsh-core/src/lib.rs
+diff --git i/crates/nsh-core/src/lib.rs w/crates/nsh-core/src/lib.rs
 index 86e3cfd5d..2b666ea26 100644
---- a/crates/nsh-core/src/lib.rs
-+++ b/crates/nsh-core/src/lib.rs
+--- i/crates/nsh-core/src/lib.rs
++++ w/crates/nsh-core/src/lib.rs
 @@ -23,6 +23,7 @@ mod core;
  mod css;
  mod css_named;
@@ -142,10 +142,10 @@ index 86e3cfd5d..2b666ea26 100644
  pub mod detach_batch;
  pub mod drag;
  mod effects;
-diff --git a/crates/nsh-engine/src/lib.rs b/crates/nsh-engine/src/lib.rs
+diff --git i/crates/nsh-engine/src/lib.rs w/crates/nsh-engine/src/lib.rs
 index c543a741c..7ac34b507 100644
---- a/crates/nsh-engine/src/lib.rs
-+++ b/crates/nsh-engine/src/lib.rs
+--- i/crates/nsh-engine/src/lib.rs
++++ w/crates/nsh-engine/src/lib.rs
 @@ -5523,6 +5523,7 @@ impl<M: TextEngine> State<M> {
              let scale = self.core.ui_scale();
              let height = self.core.content_height().map(|h| h * scale);
@@ -163,10 +163,57 @@ index c543a741c..7ac34b507 100644
              sink.submit_with_app_environment(batch, &self.app_environment, None);
              return true;
          }
-diff --git a/crates/nsh-platform-macos/src/surface.rs b/crates/nsh-platform-macos/src/surface.rs
+diff --git i/crates/nsh-platform-linux/src/surface.rs w/crates/nsh-platform-linux/src/surface.rs
+index 72f4b8a1c..fa5fe4aab 100644
+--- i/crates/nsh-platform-linux/src/surface.rs
++++ w/crates/nsh-platform-linux/src/surface.rs
+@@ -884,7 +884,13 @@ impl Surface {
+     /// Applies what the engine sent.
+     fn drain(self: &Rc<Self>) {
+         let started = Instant::now();
++        nsh_core::diag::add(nsh_core::diag::C::ui_drains, 1);
++        let batches = nsh_core::diag::get(nsh_core::diag::C::ui_batches);
+         self.drain_messages();
++        nsh_core::diag::since(nsh_core::diag::C::ui_drain_ns, started);
++        if nsh_core::diag::get(nsh_core::diag::C::ui_batches) != batches {
++            nsh_core::diag::frame(started, Instant::now());
++        }
+         let cost = started.elapsed();
+         if let Some(fps) = &*self.fps.borrow() {
+             fps.drained(cost);
+@@ -928,6 +934,8 @@ impl Surface {
+                 let resizing = !self.resize_costs.borrow().asked.is_empty();
+                 let started = resizing.then(Instant::now);
+                 self.apply(&batch);
++                nsh_core::diag::add(nsh_core::diag::C::ui_batches, 1);
++                nsh_core::diag::ui_applied(nsh_core::diag::get(nsh_core::diag::C::ui_batches), Instant::now());
+                 if let Some(started) = started {
+                     self.resize_costs.borrow_mut().applied += started.elapsed();
+                 }
+@@ -1518,6 +1526,8 @@ impl Surface {
+         self.last_frame.set(now);
+         self.frames.set(self.frames.get().wrapping_add(1));
+         self.drawn.set(drawn);
++        let diag_start = Instant::now();
++        let diag_animating = self.anim.borrow().animating();
+         if self.anim.borrow().animating() {
+             if drawn {
+                 self.anim.borrow_mut().tick_frame(now);
+@@ -1544,6 +1554,10 @@ impl Surface {
+         if self.js_frame.replace(false) {
+             self.control(|c| c.frame());
+         }
++        nsh_core::diag::since(nsh_core::diag::C::ui_tick_ns, diag_start);
++        if diag_animating {
++            nsh_core::diag::frame(diag_start, Instant::now());
++        }
+     }
+ }
+ 
+diff --git i/crates/nsh-platform-macos/src/surface.rs w/crates/nsh-platform-macos/src/surface.rs
 index f39384369..1cd952913 100644
---- a/crates/nsh-platform-macos/src/surface.rs
-+++ b/crates/nsh-platform-macos/src/surface.rs
+--- i/crates/nsh-platform-macos/src/surface.rs
++++ w/crates/nsh-platform-macos/src/surface.rs
 @@ -919,6 +919,8 @@ impl Surface {
              self.drain_after_apply.set(true);
              return;
