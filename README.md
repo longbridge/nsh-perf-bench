@@ -170,7 +170,29 @@ Intel Core i7-13700KF / Linux 7.2.8 / NVIDIA RTX 3060 Ti，Hyprland 0.56.2，384
 
 NSH 三种写法跑在原生 AppKit 后端上，帧指标来自 `nsh-002` 补丁的帧钩子：主线程应用一次提交（含 Core Animation 提交）或原生动画的一次逐帧，算一帧，所以 fps 可能高于屏幕刷新率（同一帧里既有提交又有逐帧时算两次），比较时看 CPU 和延迟。测试窗口放在刷新率最高的屏幕上（接了 60Hz 外接屏作主屏时也用内置 120Hz 屏），超时帧按该屏刷新率判定，结果 JSON 的 `refresh_hz` 记录它。
 
-目前只在 Apple 芯片的 Mac（内置 120Hz 屏 + 60Hz 外接屏）上跑通了冒烟（`BENCH_QUICK=1 SCENARIOS=quotes IMPLS="nsh rust" scripts/run.sh 1`，两种写法都记录 `refresh_hz=120`）；3 次完整运行的数据待补。
+### macOS 实测（2026-12-19，NSH 0.10.1 对比 d3655d3）
+
+MacBook Pro（Mac15,3，Apple M3，24 GB），macOS 27.2（26B123），内置 Liquid Retina XDR ProMotion 120Hz（1512×982 点，比 1600×1000 测试窗口小，窗口可能被系统缩小），接电源。每种写法 3 次完整运行，取中位数；全部经 `tools/interactive.sh` 以交互优先级启动、`noop bench --` 包裹、`caffeinate -dimsu` 保持唤醒，屏幕未锁、测前 ≥10 分钟无人操作。新版：NSH v0.10.1（+ `patches/nsh-0.10-perf-diagnostics.patch`）、gpui-fast 0.1.23、gpui-kit 1.0.0（均为 2026-12-19 crates.io 最新版）；旧版：仓库 main（NSH d3655d3），同机同会话紧接着跑。
+
+| 指标（p50，越低越好） | GPUI Fast | NSH 0.10.1 | NSH d3655d3 | 变化 |
+|---|---:|---:|---:|---|
+| 启动到首帧 ms（各场景、三种写法范围） | 225–242 | 167–201 | 162–220 | 持平；**领先 GPUI Fast** |
+| 行情 r1000 推送→上屏 ms（TSX）† | 8.6 | 4.4 | 5.0 | −13%；领先 |
+| 行情 r20000 推送→上屏 ms（TSX）† | 8.4 | 7.0 | 8.9 | −22%；领先 |
+| 行情 r20000 CPU %（TSX / NSH Rust） | 56.4 | 91.1 / 76.0 | 92.6 / 67.3 | Rust +13%；**落后** |
+| 选中行 触发→上屏 ms（TSX）† | 12.4 | 9.4 | 13.4 | −30%；领先 |
+| 高负载下选中 触发→上屏 ms（TSX）† | 8.8 | 3.5 | 4.1 | −15%；领先 |
+| 切换页签 触发→上屏 ms（TSX / NSH Rust）† | 19.3 | 54.8 / 57.0 | 91.3 / 81.7 | −40% / −30%；**落后** |
+| 5 万条过滤 触发→上屏 ms（TSX）† | 15.7 | 49.2 | 49.0 | 持平；**落后** |
+| 200 方块逻辑逐帧动画 CPU %（TSX） | 27.6 | 61.6 | 46.6 | **+32%，变慢，落后** |
+| 1000 方块原生动画 CPU %（TSX） | 65.7 | 50.3 | 49.3 | 持平；领先 |
+| 10 万条排序 ms（TSX / hybrid） | 15.5 | 116.3 / 15.0 | 104.4 / 15.5 | TSX +11% |
+
+† 行为延迟行来自修正提交确认后的重测（同机同条件，只跑 quotes 和 interaction，各 3 次）：[重测对比表](results/macos-20261219-rerun-COMPARE.md) · [0.10.1](results/macos-20261219-rerun-nsh-0.10.1/REPORT.md) · [d3655d3](results/macos-20261219-rerun-before-d3655d3/REPORT.md)。其余行来自首轮：[完整对比表（英文）](results/macos-20261219-COMPARE.md) · [0.10.1 报告](results/macos-20261219-nsh-0.10.1/REPORT.md) · [d3655d3 报告](results/macos-20261219-before-d3655d3/REPORT.md)。测量条件见各目录 `CONDITIONS.txt`。
+
+- 首轮的推送→上屏、触发→上屏延迟是测量错误（macOS 帧钩子的一帧从 drain / tick 入口算起，批次在其中应用，提交确认却和帧开始比较；旧版 `nsh-002` 还漏计了引擎首帧提交），已作废。`core` 改为比较帧结束、`nsh-002` 补计首帧提交后重测：两版选中行、行情 r200–r5000 的 `early` 每次运行多为 0–5 个（每次运行约 1000 次推送、49 次选中；0.10.1 TSX r1000 有一次 26 个），verified 与 applied 关联的中位数相差 ≤ 0.05 ms。行情 r5000_scroll 仍有约 40% 的推送 `early`（差约 2 ms），r20000 约 1–8%：滚动时额外的帧在批次到 UI 线程之前开始，applied 关联偏乐观，表中取的是 verified。
+- fps 可能高于 120：帧钩子把一次提交和一次原生动画逐帧都算作一帧，比较时看 CPU 和延迟。
+- 测量注意：Noop daemon 在 macOS 上以后台优先级（4）运行，计时器会被合并，延迟不可信；第一组在该优先级下跑的数据已作废，计时运行一律经 `tools/interactive.sh`（优先级 31）启动。
 
 ## 10. Windows 运行与实测
 

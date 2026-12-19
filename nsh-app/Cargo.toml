@@ -8,14 +8,14 @@ publish = false
 
 [dependencies]
 bench-core = { path = "../core" }
-# NSH：实测版本 d3655d3 + PR #282 补丁，由 scripts/setup.sh 准备到 vendor/nsh
+# NSH：v0.10.1（与 crates.io 0.10.1 同源）+ 诊断补丁，由 scripts/setup.sh 准备到 vendor/nsh
 # 不要默认的 webview（经 webkit2gtk 链接 GTK 3，与原生后端的 GTK 4 冲突）
 nsh-platform-gpui = { path = "../vendor/nsh/crates/gpui/nsh-platform-gpui", default-features = false, features = ["js", "runtime-shaders"] }
 nsh-core = { path = "../vendor/nsh/crates/nsh-core" }
-nsh-ui-mobile = { path = "../vendor/nsh/crates/nsh-ui-mobile" }
-gpui_platform = { package = "gpui-fast-platform", version = "0.1.9", default-features = false, features = ["font-kit"] }
+nsh-base = { path = "../vendor/nsh/crates/nsh-base" }
+gpui_platform = { package = "gpui-fast-platform", version = "0.1.23", default-features = false, features = ["font-kit"] }
 # 打开 GPUI profiler（与 Rust 版同一套帧指标）
-gpui-fast = { version = "0.1.9", default-features = false, features = ["profiler"] }
+gpui-fast = { version = "0.1.23", default-features = false, features = ["profiler"] }
 futures = "0.3"
 serde_json = "1"
 env_logger = "0.11"

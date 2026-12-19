@@ -1,0 +1,261 @@
+diff --git a/crates/nsh-core/src/diag.rs b/crates/nsh-core/src/diag.rs
+new file mode 100644
+index 000000000..23e82d882
+--- /dev/null
++++ b/crates/nsh-core/src/diag.rs
+@@ -0,0 +1,126 @@
++//! Benchmark diagnostics (perf-bench patch): process-wide counters the
++//! engine, the core and the GPUI platform add to, read by the benchmark at
++//! phase boundaries. Relaxed atomics only; a span costs two clock reads.
++
++use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
++use std::sync::Mutex;
++use std::time::Instant;
++
++macro_rules! counters {
++    ($($name:ident),* $(,)?) => {
++        /// A counter.
++        #[allow(non_camel_case_types, missing_docs)]
++        #[derive(Clone, Copy, Debug)]
++        #[repr(usize)]
++        pub enum C { $($name),* }
++        /// Counter names, in order.
++        pub const NAMES: &[&str] = &[$(stringify!($name)),*];
++    };
++}
++
++counters!(
++    // engine thread
++    eng_wakes, eng_busy_ns, eng_tasks_ns, eng_commit_ns, eng_commit_js_ns, eng_apply_ops_ns, eng_ops, eng_submits, eng_items,
++    // core commit rounds
++    core_rounds, core_layout_skipped, core_render_ns, core_flush_ns, core_layout_ns, core_layout_main, core_emit_ns, core_lists_ns, core_text_ns,
++    // text measuring (layout)
++    text_measure_calls, text_measures_unwrapped, text_measures_wrapped, text_measures_reused,
++    // reactive graph
++    rx_computations,
++    // mount items produced, by kind
++    it_frame, it_style, it_text, it_create, it_insert, it_remove, it_other,
++    // main thread
++    ui_drains, ui_drain_ns, ui_batches, ui_tick_ns, ui_anim_write_ns, ui_paint_ns, ui_paints, ui_notifies,
++);
++
++static VALUES: [AtomicU64; NAMES.len()] = [const { AtomicU64::new(0) }; NAMES.len()];
++
++/// Adds `v` to `c`.
++#[inline]
++pub fn add(c: C, v: u64) {
++    VALUES[c as usize].fetch_add(v, Relaxed);
++}
++
++/// The current value of `c`.
++pub fn get(c: C) -> u64 {
++    VALUES[c as usize].load(Relaxed)
++}
++
++/// All counters, by name.
++pub fn snapshot() -> Vec<(&'static str, u64)> {
++    NAMES.iter().zip(VALUES.iter()).map(|(n, v)| (*n, v.load(Relaxed))).collect()
++}
++
++/// Adds the time since `start` to `c`, in nanoseconds.
++#[inline]
++pub fn since(c: C, start: Instant) {
++    add(c, start.elapsed().as_nanos() as u64);
++}
++
++/// Times a scope into `c`.
++pub struct Span(C, Instant);
++impl Span {
++    /// Starts timing.
++    #[inline]
++    pub fn new(c: C) -> Span {
++        Span(c, Instant::now())
++    }
++}
++impl Drop for Span {
++    fn drop(&mut self) {
++        since(self.0, self.1);
++    }
++}
++
++/// When the main thread applied each mount batch (1-based, in the order the
++/// engine submitted them): the last ones, for matching draws to commits.
++static APPLIED: Mutex<Vec<(u64, Instant)>> = Mutex::new(Vec::new());
++
++/// The main thread applied batch number `n` at `at`.
++pub fn ui_applied(n: u64, at: Instant) {
++    let mut v = APPLIED.lock().unwrap();
++    if v.len() >= 1 << 16 {
++        v.drain(..1 << 15);
++    }
++    v.push((n, at));
++}
++
++/// When batch number `n` was applied on the main thread, if it was yet.
++pub fn ui_applied_at(n: u64) -> Option<Instant> {
++    let v = APPLIED.lock().unwrap();
++    let i = v.partition_point(|x| x.0 < n);
++    v.get(i).filter(|x| x.0 == n).map(|x| x.1)
++}
++
++/// Counts a mount item applied on the main thread, by kind.
++pub fn count_item(item: &crate::MountItem) {
++    use crate::MountItem as M;
++    add(
++        match item {
++            M::Frame { .. } => C::it_frame,
++            M::ViewStyle { .. } => C::it_style,
++            M::Text { .. } => C::it_text,
++            M::Create { .. } => C::it_create,
++            M::Insert { .. } => C::it_insert,
++            M::Remove { .. } | M::Delete { .. } => C::it_remove,
++            _ => C::it_other,
++        },
++        1,
++    );
++}
++
++/// A platform without a frame profiler reports the main-thread work that
++/// put a frame on screen (start, end) here; the benchmark installs the hook.
++static FRAME_HOOK: std::sync::OnceLock<fn(Instant, Instant)> = std::sync::OnceLock::new();
++
++/// Installs the frame hook ([`frame`]).
++pub fn set_frame_hook(f: fn(Instant, Instant)) {
++    let _ = FRAME_HOOK.set(f);
++}
++
++/// One frame of main-thread work that changed what the screen shows.
++pub fn frame(start: Instant, end: Instant) {
++    if let Some(f) = FRAME_HOOK.get() {
++        f(start, end);
++    }
++}
+diff --git i/crates/nsh-core/src/lib.rs w/crates/nsh-core/src/lib.rs
+index 86e3cfd5d..2b666ea26 100644
+--- i/crates/nsh-core/src/lib.rs
++++ w/crates/nsh-core/src/lib.rs
+@@ -23,6 +23,7 @@ mod core;
+ mod css;
+ mod css_named;
+ pub mod desktop;
++pub mod diag;
+ pub mod detach_batch;
+ pub mod drag;
+ mod effects;
+diff --git i/crates/nsh-engine/src/lib.rs w/crates/nsh-engine/src/lib.rs
+index c543a741c..7ac34b507 100644
+--- i/crates/nsh-engine/src/lib.rs
++++ w/crates/nsh-engine/src/lib.rs
+@@ -5523,6 +5523,7 @@ impl<M: TextEngine> State<M> {
+             let scale = self.core.ui_scale();
+             let height = self.core.content_height().map(|h| h * scale);
+             if batch.is_some() || height != self.published_content_height {
++                nsh_core::diag::add(nsh_core::diag::C::eng_submits, 1);
+                 sink.submit_with_app_environment(
+                     batch.unwrap_or_default(),
+                     &self.app_environment,
+@@ -5532,6 +5533,8 @@ impl<M: TextEngine> State<M> {
+                 return true;
+             }
+         } else if let Some(batch) = batch {
++            nsh_core::diag::add(nsh_core::diag::C::eng_submits, 1);
++            nsh_core::diag::add(nsh_core::diag::C::eng_items, batch.items.len() as u64);
+             sink.submit_with_app_environment(batch, &self.app_environment, None);
+             return true;
+         }
+diff --git i/crates/nsh-platform-linux/src/surface.rs w/crates/nsh-platform-linux/src/surface.rs
+index 72f4b8a1c..fa5fe4aab 100644
+--- i/crates/nsh-platform-linux/src/surface.rs
++++ w/crates/nsh-platform-linux/src/surface.rs
+@@ -884,7 +884,13 @@ impl Surface {
+     /// Applies what the engine sent.
+     fn drain(self: &Rc<Self>) {
+         let started = Instant::now();
++        nsh_core::diag::add(nsh_core::diag::C::ui_drains, 1);
++        let batches = nsh_core::diag::get(nsh_core::diag::C::ui_batches);
+         self.drain_messages();
++        nsh_core::diag::since(nsh_core::diag::C::ui_drain_ns, started);
++        if nsh_core::diag::get(nsh_core::diag::C::ui_batches) != batches {
++            nsh_core::diag::frame(started, Instant::now());
++        }
+         let cost = started.elapsed();
+         if let Some(fps) = &*self.fps.borrow() {
+             fps.drained(cost);
+@@ -928,6 +934,8 @@ impl Surface {
+                 let resizing = !self.resize_costs.borrow().asked.is_empty();
+                 let started = resizing.then(Instant::now);
+                 self.apply(&batch);
++                nsh_core::diag::add(nsh_core::diag::C::ui_batches, 1);
++                nsh_core::diag::ui_applied(nsh_core::diag::get(nsh_core::diag::C::ui_batches), Instant::now());
+                 if let Some(started) = started {
+                     self.resize_costs.borrow_mut().applied += started.elapsed();
+                 }
+@@ -1518,6 +1526,8 @@ impl Surface {
+         self.last_frame.set(now);
+         self.frames.set(self.frames.get().wrapping_add(1));
+         self.drawn.set(drawn);
++        let diag_start = Instant::now();
++        let diag_animating = self.anim.borrow().animating();
+         if self.anim.borrow().animating() {
+             if drawn {
+                 self.anim.borrow_mut().tick_frame(now);
+@@ -1544,6 +1554,10 @@ impl Surface {
+         if self.js_frame.replace(false) {
+             self.control(|c| c.frame());
+         }
++        nsh_core::diag::since(nsh_core::diag::C::ui_tick_ns, diag_start);
++        if diag_animating {
++            nsh_core::diag::frame(diag_start, Instant::now());
++        }
+     }
+ }
+ 
+diff --git i/crates/nsh-platform-macos/src/surface.rs w/crates/nsh-platform-macos/src/surface.rs
+index f39384369..1cd952913 100644
+--- i/crates/nsh-platform-macos/src/surface.rs
++++ w/crates/nsh-platform-macos/src/surface.rs
+@@ -919,6 +919,8 @@ impl Surface {
+             self.drain_after_apply.set(true);
+             return;
+         }
++        let diag_start = std::time::Instant::now();
++        nsh_core::diag::add(nsh_core::diag::C::ui_drains, 1);
+         let monitor = self.perf.borrow().clone();
+         let start = monitor.as_ref().map(|_| Instant::now());
+         self.pending.borrow().store(false, Ordering::Release);
+@@ -960,6 +962,10 @@ impl Surface {
+                 self.revisit();
+             }
+         });
++        nsh_core::diag::since(nsh_core::diag::C::ui_drain_ns, diag_start);
++        if applied {
++            nsh_core::diag::frame(diag_start, std::time::Instant::now());
++        }
+         if let (Some(monitor), Some(start)) = (monitor, start) {
+             // Core Animation's commit (drawing what changed) included.
+             let cost = start.elapsed();
+@@ -986,6 +992,8 @@ impl Surface {
+                 }
+                 self.mounter.borrow_mut().rasters = rasters;
+                 self.apply(&batch);
++                nsh_core::diag::add(nsh_core::diag::C::ui_batches, 1);
++                nsh_core::diag::ui_applied(nsh_core::diag::get(nsh_core::diag::C::ui_batches), std::time::Instant::now());
+                 return true;
+             }
+             Message::Error(message) => {
+@@ -1644,7 +1652,14 @@ impl Surface {
+         let clock = objc2_quartz_core::CACurrentMediaTime();
+         self.last_tick.set(clock);
+         let Some(monitor) = self.perf.borrow().clone() else {
+-            return quiet(|| self.tick(now, drawn));
++            let diag_start = std::time::Instant::now();
++            let animating = self.wants_frames();
++            quiet(|| self.tick(now, drawn));
++            nsh_core::diag::since(nsh_core::diag::C::ui_tick_ns, diag_start);
++            if animating {
++                nsh_core::diag::frame(diag_start, std::time::Instant::now());
++            }
++            return;
+         };
+         let start = Instant::now();
+         let dirty = self.wants_frames();

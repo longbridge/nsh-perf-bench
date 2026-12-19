@@ -1,0 +1,1269 @@
+{
+  "implementation": "nsh-hybrid",
+  "scenario": "interaction",
+  "startup_first_frame_ms": 164.06725,
+  "peak_footprint_mb": 79.985,
+  "refresh_hz": 120.0,
+  "phases": [
+    {
+      "name": "warmup",
+      "rate": 0,
+      "scroll": false,
+      "secs": 3.002054125,
+      "fps": 39.30641990007425,
+      "draw_ms": {
+        "n": 118,
+        "p50": 0.18870900000000002,
+        "p95": 0.36570800000000003,
+        "p99": 0.56025,
+        "max": 1.320333
+      },
+      "dirty_to_draw_ms": {
+        "n": 118,
+        "p50": 0.18870900000000002,
+        "p95": 0.36570800000000003,
+        "p99": 0.56025,
+        "max": 1.320333
+      },
+      "tick_to_frame_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "late_frames": 0,
+      "cpu_pct": 4.372106382325803,
+      "footprint_mb": 75.17292785644531,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 0,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          275
+        ],
+        [
+          "eng_busy_ns",
+          12642875
+        ],
+        [
+          "eng_tasks_ns",
+          6114109
+        ],
+        [
+          "eng_commit_ns",
+          2707088
+        ],
+        [
+          "eng_commit_js_ns",
+          578002
+        ],
+        [
+          "eng_apply_ops_ns",
+          102489
+        ],
+        [
+          "eng_ops",
+          74
+        ],
+        [
+          "eng_submits",
+          1
+        ],
+        [
+          "eng_items",
+          3
+        ],
+        [
+          "core_rounds",
+          276
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          476536
+        ],
+        [
+          "core_flush_ns",
+          196296
+        ],
+        [
+          "core_layout_ns",
+          337875
+        ],
+        [
+          "core_layout_main",
+          1
+        ],
+        [
+          "core_emit_ns",
+          2208
+        ],
+        [
+          "core_lists_ns",
+          214917
+        ],
+        [
+          "core_text_ns",
+          118622
+        ],
+        [
+          "text_measure_calls",
+          2
+        ],
+        [
+          "text_measures_unwrapped",
+          1
+        ],
+        [
+          "text_measures_wrapped",
+          1
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          80
+        ],
+        [
+          "it_frame",
+          2
+        ],
+        [
+          "it_style",
+          0
+        ],
+        [
+          "it_text",
+          1
+        ],
+        [
+          "it_create",
+          0
+        ],
+        [
+          "it_insert",
+          0
+        ],
+        [
+          "it_remove",
+          0
+        ],
+        [
+          "it_other",
+          0
+        ],
+        [
+          "ui_drains",
+          1
+        ],
+        [
+          "ui_drain_ns",
+          125458
+        ],
+        [
+          "ui_batches",
+          1
+        ],
+        [
+          "ui_tick_ns",
+          25087045
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": null,
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "select_row",
+      "rate": 0,
+      "scroll": false,
+      "secs": 10.00171675,
+      "fps": 4.999141772336234,
+      "draw_ms": {
+        "n": 50,
+        "p50": 5.661791999999999,
+        "p95": 6.690708,
+        "p99": 19.189291,
+        "max": 19.189291
+      },
+      "dirty_to_draw_ms": {
+        "n": 50,
+        "p50": 5.661791999999999,
+        "p95": 6.690708,
+        "p99": 19.189291,
+        "max": 19.189291
+      },
+      "tick_to_frame_ms": {
+        "n": 49,
+        "p50": 13.798084000000001,
+        "p95": 15.092208,
+        "p99": 19.415834,
+        "max": 19.415834
+      },
+      "late_frames": 1,
+      "cpu_pct": 8.327320407269083,
+      "footprint_mb": 78.92292785644531,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 49,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          931
+        ],
+        [
+          "eng_busy_ns",
+          456419745
+        ],
+        [
+          "eng_tasks_ns",
+          94356543
+        ],
+        [
+          "eng_commit_ns",
+          327850321
+        ],
+        [
+          "eng_commit_js_ns",
+          1085475
+        ],
+        [
+          "eng_apply_ops_ns",
+          14953593
+        ],
+        [
+          "eng_ops",
+          8100
+        ],
+        [
+          "eng_submits",
+          50
+        ],
+        [
+          "eng_items",
+          3041
+        ],
+        [
+          "core_rounds",
+          941
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          900162
+        ],
+        [
+          "core_flush_ns",
+          13556023
+        ],
+        [
+          "core_layout_ns",
+          248449664
+        ],
+        [
+          "core_layout_main",
+          50
+        ],
+        [
+          "core_emit_ns",
+          2525914
+        ],
+        [
+          "core_lists_ns",
+          17892802
+        ],
+        [
+          "core_text_ns",
+          26954488
+        ],
+        [
+          "text_measure_calls",
+          3886
+        ],
+        [
+          "text_measures_unwrapped",
+          1893
+        ],
+        [
+          "text_measures_wrapped",
+          1893
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          7839
+        ],
+        [
+          "it_frame",
+          751
+        ],
+        [
+          "it_style",
+          99
+        ],
+        [
+          "it_text",
+          1943
+        ],
+        [
+          "it_create",
+          121
+        ],
+        [
+          "it_insert",
+          121
+        ],
+        [
+          "it_remove",
+          6
+        ],
+        [
+          "it_other",
+          0
+        ],
+        [
+          "ui_drains",
+          50
+        ],
+        [
+          "ui_drain_ns",
+          289136956
+        ],
+        [
+          "ui_batches",
+          50
+        ],
+        [
+          "ui_tick_ns",
+          0
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": {
+          "n": 49,
+          "p50": 13.798084000000001,
+          "p95": 15.092208,
+          "p99": 19.415834,
+          "max": 19.415834
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "switch_tab",
+      "rate": 0,
+      "scroll": false,
+      "secs": 10.000997292,
+      "fps": 2.599740729936796,
+      "draw_ms": {
+        "n": 26,
+        "p50": 28.427708,
+        "p95": 30.117250000000002,
+        "p99": 33.318791,
+        "max": 33.318791
+      },
+      "dirty_to_draw_ms": {
+        "n": 26,
+        "p50": 28.427708,
+        "p95": 30.117250000000002,
+        "p99": 33.318791,
+        "max": 33.318791
+      },
+      "tick_to_frame_ms": {
+        "n": 24,
+        "p50": 91.401833,
+        "p95": 98.314292,
+        "p99": 99.76383299999999,
+        "max": 99.76383299999999
+      },
+      "late_frames": 25,
+      "cpu_pct": 22.053790593107188,
+      "footprint_mb": 72.51667785644531,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 24,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          834
+        ],
+        [
+          "eng_busy_ns",
+          1111343885
+        ],
+        [
+          "eng_tasks_ns",
+          260393411
+        ],
+        [
+          "eng_commit_ns",
+          835046817
+        ],
+        [
+          "eng_commit_js_ns",
+          912841
+        ],
+        [
+          "eng_apply_ops_ns",
+          134370211
+        ],
+        [
+          "eng_ops",
+          110098
+        ],
+        [
+          "eng_submits",
+          26
+        ],
+        [
+          "eng_items",
+          75121
+        ],
+        [
+          "core_rounds",
+          843
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          594319
+        ],
+        [
+          "core_flush_ns",
+          21307602
+        ],
+        [
+          "core_layout_ns",
+          629229209
+        ],
+        [
+          "core_layout_main",
+          25
+        ],
+        [
+          "core_emit_ns",
+          1625379
+        ],
+        [
+          "core_lists_ns",
+          74525
+        ],
+        [
+          "core_text_ns",
+          46771991
+        ],
+        [
+          "text_measure_calls",
+          25422
+        ],
+        [
+          "text_measures_unwrapped",
+          975
+        ],
+        [
+          "text_measures_wrapped",
+          24375
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          25507
+        ],
+        [
+          "it_frame",
+          15119
+        ],
+        [
+          "it_style",
+          1952
+        ],
+        [
+          "it_text",
+          12711
+        ],
+        [
+          "it_create",
+          15119
+        ],
+        [
+          "it_insert",
+          15119
+        ],
+        [
+          "it_remove",
+          15101
+        ],
+        [
+          "it_other",
+          0
+        ],
+        [
+          "ui_drains",
+          26
+        ],
+        [
+          "ui_drain_ns",
+          698225874
+        ],
+        [
+          "ui_batches",
+          26
+        ],
+        [
+          "ui_tick_ns",
+          0
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "spans_ms": [
+        {
+          "name": "lat.to_detail",
+          "n": 12,
+          "p50": 45.685916999999996,
+          "p95": 49.666416999999996,
+          "max": 50.460875,
+          "sum": 545.681917
+        },
+        {
+          "name": "lat.to_list",
+          "n": 12,
+          "p50": 94.143,
+          "p95": 98.314292,
+          "max": 99.76383299999999,
+          "sum": 1133.5817490000002
+        }
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": {
+          "n": 24,
+          "p50": 91.401833,
+          "p95": 98.314292,
+          "p99": 99.76383299999999,
+          "max": 99.76383299999999
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "filter_50k",
+      "rate": 0,
+      "scroll": false,
+      "secs": 10.002019208,
+      "fps": 7.7984253357174715,
+      "draw_ms": {
+        "n": 78,
+        "p50": 1.8840000000000001,
+        "p95": 6.790791,
+        "p99": 15.044875,
+        "max": 27.104459000000002
+      },
+      "dirty_to_draw_ms": {
+        "n": 78,
+        "p50": 1.8840000000000001,
+        "p95": 6.790791,
+        "p99": 15.044875,
+        "max": 27.104459000000002
+      },
+      "tick_to_frame_ms": {
+        "n": 39,
+        "p50": 39.723583,
+        "p95": 43.713709,
+        "p99": 48.71325,
+        "max": 48.71325
+      },
+      "late_frames": 2,
+      "cpu_pct": 16.96118518391872,
+      "footprint_mb": 76.82917785644531,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 40,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          833
+        ],
+        [
+          "eng_busy_ns",
+          1368602611
+        ],
+        [
+          "eng_tasks_ns",
+          276491241
+        ],
+        [
+          "eng_commit_ns",
+          1084176392
+        ],
+        [
+          "eng_commit_js_ns",
+          5736819
+        ],
+        [
+          "eng_apply_ops_ns",
+          14442722
+        ],
+        [
+          "eng_ops",
+          18557
+        ],
+        [
+          "eng_submits",
+          79
+        ],
+        [
+          "eng_items",
+          17720
+        ],
+        [
+          "core_rounds",
+          1115
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          895418
+        ],
+        [
+          "core_flush_ns",
+          87247467
+        ],
+        [
+          "core_layout_ns",
+          878636836
+        ],
+        [
+          "core_layout_main",
+          40
+        ],
+        [
+          "core_emit_ns",
+          234252
+        ],
+        [
+          "core_lists_ns",
+          4209216
+        ],
+        [
+          "core_text_ns",
+          91165384
+        ],
+        [
+          "text_measure_calls",
+          23544
+        ],
+        [
+          "text_measures_unwrapped",
+          81
+        ],
+        [
+          "text_measures_wrapped",
+          22057
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          15029
+        ],
+        [
+          "it_frame",
+          3671
+        ],
+        [
+          "it_style",
+          2
+        ],
+        [
+          "it_text",
+          11752
+        ],
+        [
+          "it_create",
+          443
+        ],
+        [
+          "it_insert",
+          443
+        ],
+        [
+          "it_remove",
+          1056
+        ],
+        [
+          "it_other",
+          353
+        ],
+        [
+          "ui_drains",
+          78
+        ],
+        [
+          "ui_drain_ns",
+          235654448
+        ],
+        [
+          "ui_batches",
+          79
+        ],
+        [
+          "ui_tick_ns",
+          0
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": {
+          "n": 39,
+          "p50": 39.881666,
+          "p95": 44.17575,
+          "p99": 63.25958299999999,
+          "max": 63.25958299999999
+        },
+        "early": 1,
+        "early_gap_ms": {
+          "n": 1,
+          "p50": 36.15395799999999,
+          "p95": 36.15395799999999,
+          "p99": 36.15395799999999,
+          "max": 36.15395799999999
+        },
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 1
+      }
+    },
+    {
+      "name": "select_under_load",
+      "rate": 1000,
+      "scroll": false,
+      "secs": 10.001546209,
+      "fps": 109.68304070953074,
+      "draw_ms": {
+        "n": 1097,
+        "p50": 1.887667,
+        "p95": 4.411792,
+        "p99": 5.625,
+        "max": 31.703209000000005
+      },
+      "dirty_to_draw_ms": {
+        "n": 1097,
+        "p50": 1.887667,
+        "p95": 4.411792,
+        "p99": 5.625,
+        "max": 31.703209000000005
+      },
+      "tick_to_frame_ms": {
+        "n": 1048,
+        "p50": 4.174625000000001,
+        "p95": 10.926292,
+        "p99": 15.021583,
+        "max": 72.1665
+      },
+      "late_frames": 1,
+      "cpu_pct": 52.69595210445923,
+      "footprint_mb": 79.9854507446289,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 10000,
+      "triggers": 48,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          2685
+        ],
+        [
+          "eng_busy_ns",
+          2539386378
+        ],
+        [
+          "eng_tasks_ns",
+          221217787
+        ],
+        [
+          "eng_commit_ns",
+          2269660244
+        ],
+        [
+          "eng_commit_js_ns",
+          419230156
+        ],
+        [
+          "eng_apply_ops_ns",
+          79111160
+        ],
+        [
+          "eng_ops",
+          41659
+        ],
+        [
+          "eng_submits",
+          1107
+        ],
+        [
+          "eng_items",
+          19299
+        ],
+        [
+          "core_rounds",
+          2710
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          2573093
+        ],
+        [
+          "core_flush_ns",
+          124429053
+        ],
+        [
+          "core_layout_ns",
+          1377550730
+        ],
+        [
+          "core_layout_main",
+          1035
+        ],
+        [
+          "core_emit_ns",
+          44762694
+        ],
+        [
+          "core_lists_ns",
+          79401180
+        ],
+        [
+          "core_text_ns",
+          137684089
+        ],
+        [
+          "text_measure_calls",
+          39983
+        ],
+        [
+          "text_measures_unwrapped",
+          3513
+        ],
+        [
+          "text_measures_wrapped",
+          21127
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          37363
+        ],
+        [
+          "it_frame",
+          2341
+        ],
+        [
+          "it_style",
+          1398
+        ],
+        [
+          "it_text",
+          13073
+        ],
+        [
+          "it_create",
+          1012
+        ],
+        [
+          "it_insert",
+          1012
+        ],
+        [
+          "it_remove",
+          444
+        ],
+        [
+          "it_other",
+          19
+        ],
+        [
+          "ui_drains",
+          1097
+        ],
+        [
+          "ui_drain_ns",
+          2187853942
+        ],
+        [
+          "ui_batches",
+          1107
+        ],
+        [
+          "ui_tick_ns",
+          0
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": {
+          "n": 1048,
+          "p50": 4.207375,
+          "p95": 10.960875,
+          "p99": 15.021583,
+          "max": 72.1665
+        },
+        "early": 5,
+        "early_gap_ms": {
+          "n": 5,
+          "p50": 9.174040999999999,
+          "p95": 9.563042,
+          "p99": 9.563042,
+          "max": 9.563042
+        },
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 1,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "cooldown",
+      "rate": 0,
+      "scroll": false,
+      "secs": 3.002153583,
+      "fps": 2.3316595258944153,
+      "draw_ms": {
+        "n": 7,
+        "p50": 0.8179590000000001,
+        "p95": 21.577792,
+        "p99": 21.577792,
+        "max": 21.577792
+      },
+      "dirty_to_draw_ms": {
+        "n": 7,
+        "p50": 0.8179590000000001,
+        "p95": 21.577792,
+        "p99": 21.577792,
+        "max": 21.577792
+      },
+      "tick_to_frame_ms": {
+        "n": 1,
+        "p50": 14.137417,
+        "p95": 14.137417,
+        "p99": 14.137417,
+        "max": 14.137417
+      },
+      "late_frames": 1,
+      "cpu_pct": 3.731920999459409,
+      "footprint_mb": 78.9542007446289,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 1,
+      "compute_ms": [],
+      "counters": [
+        [
+          "eng_wakes",
+          271
+        ],
+        [
+          "eng_busy_ns",
+          57100749
+        ],
+        [
+          "eng_tasks_ns",
+          18393707
+        ],
+        [
+          "eng_commit_ns",
+          29213378
+        ],
+        [
+          "eng_commit_js_ns",
+          343294
+        ],
+        [
+          "eng_apply_ops_ns",
+          3071631
+        ],
+        [
+          "eng_ops",
+          2199
+        ],
+        [
+          "eng_submits",
+          7
+        ],
+        [
+          "eng_items",
+          1230
+        ],
+        [
+          "core_rounds",
+          273
+        ],
+        [
+          "core_layout_skipped",
+          0
+        ],
+        [
+          "core_render_ns",
+          273045
+        ],
+        [
+          "core_flush_ns",
+          792839
+        ],
+        [
+          "core_layout_ns",
+          19102373
+        ],
+        [
+          "core_layout_main",
+          2
+        ],
+        [
+          "core_emit_ns",
+          140082
+        ],
+        [
+          "core_lists_ns",
+          2301025
+        ],
+        [
+          "core_text_ns",
+          2715701
+        ],
+        [
+          "text_measure_calls",
+          1318
+        ],
+        [
+          "text_measures_unwrapped",
+          41
+        ],
+        [
+          "text_measures_wrapped",
+          301
+        ],
+        [
+          "text_measures_reused",
+          0
+        ],
+        [
+          "rx_computations",
+          1067
+        ],
+        [
+          "it_frame",
+          284
+        ],
+        [
+          "it_style",
+          75
+        ],
+        [
+          "it_text",
+          221
+        ],
+        [
+          "it_create",
+          264
+        ],
+        [
+          "it_insert",
+          264
+        ],
+        [
+          "it_remove",
+          122
+        ],
+        [
+          "it_other",
+          0
+        ],
+        [
+          "ui_drains",
+          7
+        ],
+        [
+          "ui_drain_ns",
+          31567918
+        ],
+        [
+          "ui_batches",
+          7
+        ],
+        [
+          "ui_tick_ns",
+          0
+        ],
+        [
+          "ui_anim_write_ns",
+          0
+        ],
+        [
+          "ui_paint_ns",
+          0
+        ],
+        [
+          "ui_paints",
+          0
+        ],
+        [
+          "ui_notifies",
+          0
+        ]
+      ],
+      "frame_link": {
+        "probe": true,
+        "verified_ms": {
+          "n": 1,
+          "p50": 14.137417,
+          "p95": 14.137417,
+          "p99": 14.137417,
+          "max": 14.137417
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    }
+  ]
+}

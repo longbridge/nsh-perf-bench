@@ -369,7 +369,16 @@ index b1d828be..d98a3196 100644
      }
  }
  
-@@ -1261,6 +1264,7 @@ impl<M: TextEngine + 'static> Driver<M> {
+@@ -1216,6 +1219,8 @@ impl<M: TextEngine + 'static> Driver<M> {
+                     start.elapsed().as_micros()
+                 );
+             }
++            nsh_core::diag::add(nsh_core::diag::C::eng_submits, 1);
++            nsh_core::diag::add(nsh_core::diag::C::eng_items, batch.items.len() as u64);
+             sink.submit(batch);
+         }
+         state.net.pump(script, &mut state.core);
+@@ -1261,6 +1266,7 @@ impl<M: TextEngine + 'static> Driver<M> {
          } = self;
          let script = script.as_ref();
          let turn_start = state.trace.then(Instant::now);
@@ -377,7 +386,7 @@ index b1d828be..d98a3196 100644
          state.dispatch_touch_move(script);
          if state
              .next_hover_move()
-@@ -1277,11 +1281,17 @@ impl<M: TextEngine + 'static> Driver<M> {
+@@ -1277,11 +1283,17 @@ impl<M: TextEngine + 'static> Driver<M> {
              script.run_timers(Instant::now());
          }
          state.core.run_component_tasks();
@@ -396,7 +405,7 @@ index b1d828be..d98a3196 100644
              sink.submit(batch);
              if let (Some(start), Some(tasks)) = (turn_start, tasks) {
                  log::info!(
-@@ -1312,6 +1322,8 @@ impl<M: TextEngine + 'static> Driver<M> {
+@@ -1312,6 +1324,8 @@ impl<M: TextEngine + 'static> Driver<M> {
              self.last_gc = Instant::now();
              self.state.committed_since_gc = false;
              if let Some(batch) = self.state.commit(Some(script)) {
@@ -405,7 +414,7 @@ index b1d828be..d98a3196 100644
                  self.sink.submit(batch);
              }
          }
-@@ -1744,6 +1756,9 @@ impl<M: TextEngine> State<M> {
+@@ -1744,6 +1758,9 @@ impl<M: TextEngine> State<M> {
                  script.take_ops(&mut self.ops);
              }
              js += js_start.elapsed();
@@ -415,7 +424,7 @@ index b1d828be..d98a3196 100644
              op_count += self.ops.len();
              // A stop drops the rest of the ops, releasing what they hold
              // for Rust classes.
-@@ -1767,6 +1782,7 @@ impl<M: TextEngine> State<M> {
+@@ -1767,6 +1784,7 @@ impl<M: TextEngine> State<M> {
                      Err(err) => log::error!("invalid op: {err:?}"),
                  }
              }

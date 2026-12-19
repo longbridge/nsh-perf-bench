@@ -1,0 +1,407 @@
+{
+  "implementation": "rust-gpui",
+  "scenario": "quotes",
+  "startup_first_frame_ms": 251.090916,
+  "peak_footprint_mb": 208.016,
+  "refresh_hz": 120.0,
+  "phases": [
+    {
+      "name": "warmup",
+      "rate": 0,
+      "scroll": false,
+      "secs": 3.000383875,
+      "fps": 0.0,
+      "draw_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "dirty_to_draw_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "tick_to_frame_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "late_frames": 0,
+      "cpu_pct": 1.6271917872508899,
+      "footprint_mb": 109.53225708007812,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": null,
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "idle",
+      "rate": 0,
+      "scroll": false,
+      "secs": 10.000419833,
+      "fps": 0.0,
+      "draw_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "dirty_to_draw_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "tick_to_frame_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "late_frames": 0,
+      "cpu_pct": 1.225018569677884,
+      "footprint_mb": 109.46975708007812,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": null,
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 0
+      }
+    },
+    {
+      "name": "r200",
+      "rate": 200,
+      "scroll": false,
+      "secs": 10.001887666,
+      "fps": 102.48065507517569,
+      "draw_ms": {
+        "n": 1025,
+        "p50": 4.720791,
+        "p95": 6.219708,
+        "p99": 6.879208,
+        "max": 8.436041
+      },
+      "dirty_to_draw_ms": {
+        "n": 1025,
+        "p50": 4.7404589999999995,
+        "p95": 6.239166,
+        "p99": 6.894916,
+        "max": 8.457958
+      },
+      "tick_to_frame_ms": {
+        "n": 995,
+        "p50": 8.850958,
+        "p95": 13.485375000000001,
+        "p99": 14.400875000000001,
+        "max": 16.415167
+      },
+      "late_frames": 1,
+      "cpu_pct": 55.70323508970312,
+      "footprint_mb": 190.76663208007812,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 2000,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": {
+          "n": 995,
+          "p50": 8.850958,
+          "p95": 13.485375000000001,
+          "p99": 14.400875000000001,
+          "max": 16.415167
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 0,
+        "stale_presents": 0,
+        "dropped_at_begin": 0,
+        "pending_at_end": 5
+      }
+    },
+    {
+      "name": "r1000",
+      "rate": 1000,
+      "scroll": false,
+      "secs": 10.001988208,
+      "fps": 102.67958516273427,
+      "draw_ms": {
+        "n": 1027,
+        "p50": 4.813124999999999,
+        "p95": 6.5335,
+        "p99": 7.022333000000001,
+        "max": 8.862209
+      },
+      "dirty_to_draw_ms": {
+        "n": 1027,
+        "p50": 4.827500000000001,
+        "p95": 6.551958,
+        "p99": 7.042667,
+        "max": 8.889125
+      },
+      "tick_to_frame_ms": {
+        "n": 998,
+        "p50": 8.692083,
+        "p95": 13.95425,
+        "p99": 14.698584,
+        "max": 16.1885
+      },
+      "late_frames": 1,
+      "cpu_pct": 56.07586095246474,
+      "footprint_mb": 191.81350708007812,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 10000,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": {
+          "n": 998,
+          "p50": 8.692083,
+          "p95": 13.95425,
+          "p99": 14.698584,
+          "max": 16.1885
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 5,
+        "stale_presents": 5,
+        "dropped_at_begin": 5,
+        "pending_at_end": 2
+      }
+    },
+    {
+      "name": "r5000",
+      "rate": 5000,
+      "scroll": false,
+      "secs": 10.001892458,
+      "fps": 103.78036000274699,
+      "draw_ms": {
+        "n": 1038,
+        "p50": 4.024084,
+        "p95": 6.554209,
+        "p99": 7.121334,
+        "max": 7.6104579999999995
+      },
+      "dirty_to_draw_ms": {
+        "n": 1038,
+        "p50": 4.0260419999999995,
+        "p95": 6.570083,
+        "p99": 7.135042,
+        "max": 7.627375
+      },
+      "tick_to_frame_ms": {
+        "n": 996,
+        "p50": 9.392125,
+        "p95": 14.173917,
+        "p99": 14.598708,
+        "max": 15.301666
+      },
+      "late_frames": 0,
+      "cpu_pct": 56.34150760631984,
+      "footprint_mb": 192.76663208007812,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 50000,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": {
+          "n": 996,
+          "p50": 9.392125,
+          "p95": 14.173917,
+          "p99": 14.598708,
+          "max": 15.301666
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 2,
+        "stale_presents": 1,
+        "dropped_at_begin": 2,
+        "pending_at_end": 4
+      }
+    },
+    {
+      "name": "r5000_scroll",
+      "rate": 5000,
+      "scroll": true,
+      "secs": 10.002014083,
+      "fps": 119.87585600763045,
+      "draw_ms": {
+        "n": 1199,
+        "p50": 3.999875,
+        "p95": 6.31825,
+        "p99": 7.034709,
+        "max": 11.131458
+      },
+      "dirty_to_draw_ms": {
+        "n": 1199,
+        "p50": 4.004125,
+        "p95": 6.3485,
+        "p99": 7.0534170000000005,
+        "max": 11.150165999999999
+      },
+      "tick_to_frame_ms": {
+        "n": 995,
+        "p50": 8.158375000000001,
+        "p95": 12.857000000000001,
+        "p99": 14.804540999999999,
+        "max": 15.732541999999999
+      },
+      "late_frames": 1,
+      "cpu_pct": 59.96053345089057,
+      "footprint_mb": 207.57915496826172,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 50000,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": {
+          "n": 995,
+          "p50": 8.158375000000001,
+          "p95": 12.857000000000001,
+          "p99": 14.804540999999999,
+          "max": 15.732541999999999
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 5,
+        "stale_presents": 5,
+        "dropped_at_begin": 4,
+        "pending_at_end": 5
+      }
+    },
+    {
+      "name": "r20000",
+      "rate": 20000,
+      "scroll": false,
+      "secs": 10.000988083,
+      "fps": 103.6897545916214,
+      "draw_ms": {
+        "n": 1037,
+        "p50": 4.189875,
+        "p95": 7.138,
+        "p99": 7.809,
+        "max": 9.687583
+      },
+      "dirty_to_draw_ms": {
+        "n": 1037,
+        "p50": 4.192667,
+        "p95": 7.160749999999999,
+        "p99": 7.832083999999999,
+        "max": 9.704417
+      },
+      "tick_to_frame_ms": {
+        "n": 999,
+        "p50": 8.044,
+        "p95": 14.132959,
+        "p99": 15.294834,
+        "max": 16.888041
+      },
+      "late_frames": 8,
+      "cpu_pct": 56.921155717369544,
+      "footprint_mb": 208.01665496826172,
+      "emitted_batches": 1000,
+      "applied_batches": 1000,
+      "emitted_rows": 200000,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": {
+          "n": 999,
+          "p50": 8.044,
+          "p95": 14.132959,
+          "p99": 15.294834,
+          "max": 16.888041
+        },
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 7,
+        "stale_presents": 6,
+        "dropped_at_begin": 5,
+        "pending_at_end": 1
+      }
+    },
+    {
+      "name": "cooldown",
+      "rate": 0,
+      "scroll": false,
+      "secs": 5.001942916,
+      "fps": 2.7989123896671035,
+      "draw_ms": {
+        "n": 14,
+        "p50": 6.9492080000000005,
+        "p95": 8.405625,
+        "p99": 9.391208,
+        "max": 9.391208
+      },
+      "dirty_to_draw_ms": {
+        "n": 14,
+        "p50": 6.960832999999999,
+        "p95": 8.422917,
+        "p99": 9.409666000000001,
+        "max": 9.409666000000001
+      },
+      "tick_to_frame_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "late_frames": 2,
+      "cpu_pct": 3.523290908344302,
+      "footprint_mb": 152.79790496826172,
+      "emitted_batches": 0,
+      "applied_batches": 0,
+      "emitted_rows": 0,
+      "triggers": 0,
+      "compute_ms": [],
+      "frame_link": {
+        "probe": false,
+        "verified_ms": null,
+        "early": 0,
+        "early_gap_ms": null,
+        "stale_draws": 1,
+        "stale_presents": 1,
+        "dropped_at_begin": 1,
+        "pending_at_end": 0
+      }
+    }
+  ]
+}

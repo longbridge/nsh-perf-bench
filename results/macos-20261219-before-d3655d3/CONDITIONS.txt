@@ -1,0 +1,8 @@
+Host: huacnlee-macbook, MacBook Pro (Mac15,3), Apple M3, 24 GB
+OS: macOS 27.2 (26B123)
+Display: built-in Liquid Retina XDR 3024x1964, ProMotion 120 Hz; screen is 1512x982 pt, smaller than the 1600x1000 test window, so windows may have been shrunk to fit
+Power: AC power, battery 100% charged; caffeinate -dimsu during the runs; screen unlocked, no user input for >= 10 minutes before each set
+Priority: every run launched through tools/interactive.sh (launchd gui job, normal interactive priority). A first set run at the daemon's Background priority was discarded: timer coalescing inflated latencies (e.g. select_row ~250 ms)
+Runs: 3 per implementation (IMPLS="nsh hybrid rustui" scripts/run.sh 3 on repo main), every timed program wrapped in `noop bench --`
+Versions: NSH d3655d3 (repo main d3359cc, its diagnostics patch), gpui-fast and gpui-kit as pinned on main
+Before: repo main d3359cc, NSH d3655d3, same host, same session, right after

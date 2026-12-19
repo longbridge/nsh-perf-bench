@@ -1,0 +1,34 @@
+{
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "system": "Darwin",
+  "memory_supported": true,
+  "repetitions": 3,
+  "scenarios": [
+    "quotes",
+    "interaction"
+  ],
+  "implementations": [
+    "rust",
+    "nsh",
+    "hybrid",
+    "rustui"
+  ],
+  "quick": false,
+  "nsh_backend": "native",
+  "source_commit": "303bbd842b7603c8ad0be798b351370e5c991663",
+  "source_dirty": true,
+  "nsh_commit": "b799cb02bf7b01ffec81b2d2df6b42fee56f9b74",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.102.0 (6ac1245fa 2026-12-14) (huacnlee/cargo 0.103.0-3, https://huacnlee.github.io/cargo/)",
+  "sha256": {
+    "Cargo.lock": "eccbc3f1ef3277bde2b3fd89e7f0e7b9a44064c0395d8182253efb5193ed3374",
+    "nsh-app/Cargo.lock": "739ef45b988b3c913138ea8103c31c1e13d6f763a7f18dea0fd3d152b7791899",
+    "patches/nsh-0.10-perf-diagnostics.patch": "cb20af9e21e3c2874c4df7ac26bfc5c351e6d42fc42c23fc432e5b6f08c130d1",
+    "patches/nsh-001-reset-runaway-count.patch": "f1be28ced920168012237b9bfe6f8cc664ca8346d95f4255023ef4030227c605",
+    "patches/nsh-002-perf-diagnostics.patch": "3153a799b05b5df97e74f0389730a1559309359cb8a593b8fec84e0d7dba4eff",
+    "patches/nsh-003-windows-diagnostics.patch": "36a740549ed8ae7c8e174aee3f311ed66d7a14efd4f52853d04df7abc30b5674",
+    "target/release/bench-rust": "c5bfccbfd9e4dd90e58af4200418862bdd8631b20ffd79e6b1c4cd36a483c1cc",
+    "target-nsh/release/bench-nsh": "8dbab14545197809ba08b653e3018c58235c5e51df95afd83836c65c7bd8a16f",
+    "nsh-app/out/app/bundle.nshc": "05aa8d679d62902f6edc973125c38f0e28a36269c48069c574659b9d719cc7fe"
+  }
+}

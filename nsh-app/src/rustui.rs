@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 use bench_core::{Batch, Item, Level, Row, Trade};
 use futures::StreamExt;
 use nsh_core::time::unix_ms;
-use nsh_core::ui::prelude::*;
+use nsh_core::prelude::*;
+type Color = nsh_core::Rgba;
 
 use crate::{DRIVER, RX, ms_since, span, trace, trace_taken};
 
@@ -203,11 +204,11 @@ pub fn BenchRoot() -> impl IntoElement {
         .child(
             view()
                 .flex_1()
-                .child(If::new(move || kind().starts_with("anim_js"), move || dynamic(move || AnimJs(param.get(), AnimVariant::of(&kind())))))
-                .child(If::new(move || kind() == "anim_native", move || dynamic(move || AnimNative(param.get()))))
-                .child(If::new(move || kind() == "tab", move || tabs(st)))
-                .child(If::new(move || kind() == "filter", move || filter_view(st)))
-                .child(If::new(move || !(kind().starts_with("anim_") || ["tab", "filter"].contains(&kind().as_str())), move || quotes(st))),
+                .child(when(move || kind().starts_with("anim_js"), move || dynamic(move || AnimJs(param.get(), AnimVariant::of(&kind())))))
+                .child(when(move || kind() == "anim_native", move || dynamic(move || AnimNative(param.get()))))
+                .child(when(move || kind() == "tab", move || tabs(st)))
+                .child(when(move || kind() == "filter", move || filter_view(st)))
+                .child(when(move || !(kind().starts_with("anim_") || ["tab", "filter"].contains(&kind().as_str())), move || quotes(st))),
         )
         .child(
             view()
@@ -265,7 +266,7 @@ fn quote_row(st: State, i: impl Fn() -> usize + Copy + 'static) -> impl IntoElem
     let color = move || if chg() > 0.0 { UP } else if chg() < 0.0 { DOWN } else { FG };
     let flash = move || {
         let (dir, at) = row_of(st, i()).with(|c| (c.dir, c.at));
-        if dir == 0 || st.now.get() - at >= FLASH { Color::TRANSPARENT } else if dir > 0 { UP_FLASH } else { DOWN_FLASH }
+        if dir == 0 || st.now.get() - at >= FLASH { nsh_core::Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.0 } } else if dir > 0 { UP_FLASH } else { DOWN_FLASH }
     };
     let sel = move || st.info.with(|p| p.kind == "select") && st.selected.get() == i();
     view()
@@ -274,7 +275,7 @@ fn quote_row(st: State, i: impl Fn() -> usize + Copy + 'static) -> impl IntoElem
         .items_center()
         .border_b_1()
         .border_color(ROW_LINE)
-        .bg(move || if sel() { SEL } else { Color::TRANSPARENT })
+        .bg(move || if sel() { SEL } else { nsh_core::Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.0 } })
         .child(txt(with(|c| c.row.code.clone()), 80.0, false, FG))
         .child(txt(with(|c| c.row.name.clone()), 110.0, false, MUTED))
         .child(txt(with(|c| format!("{:.3}", c.row.last)), 80.0, true, color).bg(flash))
@@ -371,7 +372,7 @@ fn detail(st: State, i: impl Fn() -> usize + Copy + 'static) -> impl IntoElement
         (DetailMode::Field, _) => traced("detail.field", || row_of(st, i()).with(|c| detail_field(&c.row, k))),
         _ => fields()[k].clone(),
     };
-    view().flex_row().flex_wrap().p(px(8.0)).child(Each::new(
+    view().flex_row().flex_wrap().p(px(8.0)).child(each(
         || (0..40).collect::<Vec<usize>>(),
         |k: &usize| *k,
         move |k, _| {
@@ -393,7 +394,7 @@ fn depth(st: State) -> impl IntoElement {
     let max = move || st.bids.with(|b| st.asks.with(|a| b.iter().chain(a.iter()).map(|l| l.vol).max().unwrap_or(1).max(1))) as f64;
     let side = move |up: bool| {
         let list = if up { st.bids } else { st.asks };
-        view().flex_1().bg(BG).child(Each::new(
+        view().flex_1().bg(BG).child(each(
             move || (0..list.with(Vec::len)).collect::<Vec<usize>>(),
             |k: &usize| *k,
             move |k, _| {
@@ -422,7 +423,7 @@ fn depth(st: State) -> impl IntoElement {
 }
 
 fn trades(st: State) -> impl IntoElement {
-    view().flex_1().overflow_hidden().child(Each::new(
+    view().flex_1().overflow_hidden().child(each(
         move || (0..st.trades.with(|t| t.len().min(40))).collect::<Vec<usize>>(),
         |k: &usize| *k,
         move |k, _| {
@@ -469,7 +470,7 @@ fn quotes(st: State) -> impl IntoElement {
             if DRIVER.get().is_some_and(|d| d.scroll.load(Ordering::Relaxed)) {
                 next_frame().await;
                 ix = (ix + 1) % bench_core::SYMBOLS as u32;
-                list.scroll_to_index(ix, 0.0, 0.0, false);
+                list.scroll_to_index(ix, nsh_core::prelude::Percentage(0.0), nsh_core::prelude::Points(0.0), false);
             } else {
                 timer(Duration::from_millis(100)).await;
             }
@@ -493,11 +494,11 @@ fn quotes(st: State) -> impl IntoElement {
                         .border_color(LINE)
                         .children(HEAD.iter().map(|(t, w, r)| txt(t.to_string(), *w, *r, MUTED))),
                 )
-                .child(virtual_list(bench_core::SYMBOLS, move |at| quote_row(st, move || at.index())).flex_1().element_ref(&list)),
+                .child(nsh_core::element::list(bench_core::SYMBOLS, move |at| quote_row(st, move || at.index())).flex_1().element_ref(&list)),
         )
         .child(
             view().w(px(420.0)).bg(BG).child(
-                If::new(move || st.info.with(|p| p.kind == "select"), move || detail(st, move || st.selected.get()))
+                when(move || st.info.with(|p| p.kind == "select"), move || detail(st, move || st.selected.get()))
                     .otherwise(move || view().flex_1().child(depth(st)).child(trades(st))),
             ),
         )
@@ -538,7 +539,7 @@ fn AnimJs(n: usize, variant: AnimVariant) -> impl IntoElement {
             }
         }
     });
-    view().flex_1().overflow_hidden().child(Each::new(
+    view().flex_1().overflow_hidden().child(each(
         move || (0..n).collect::<Vec<usize>>(),
         |i: &usize| *i,
         move |i, _| {
@@ -554,7 +555,7 @@ fn AnimJs(n: usize, variant: AnimVariant) -> impl IntoElement {
                 _ => (0.3 + 0.7 * ph().cos().powi(2)) as f32,
             };
             let v = view().absolute();
-            let v = if variant == AnimVariant::Left { v.left(move || px(x())) } else { v.left_0().translate_x(x) };
+            let v = if variant == AnimVariant::Left { v.left(move || px(x())) } else { v.left_0().translate_x(move || px(x())) };
             v.top(px((i % 40) as f32 * 22.0 + 4.0))
                 .w(px(16.0))
                 .h(px(16.0))
@@ -568,7 +569,7 @@ fn AnimJs(n: usize, variant: AnimVariant) -> impl IntoElement {
 /// 原生动画值：每个方块一条循环动画，引擎逻辑不参与逐帧
 #[allow(non_snake_case)]
 fn AnimNative(n: usize) -> impl IntoElement {
-    view().flex_1().overflow_hidden().child(Each::new(
+    view().flex_1().overflow_hidden().child(each(
         move || (0..n).collect::<Vec<usize>>(),
         |i: &usize| *i,
         move |i, _| {
@@ -611,7 +612,7 @@ fn tabs(st: State) -> impl IntoElement {
                 .child(text("账户概览").text_size(px(12.0)).text_color(move || if tab.get() == 1 { FG } else { MUTED })),
         )
         .child(
-            If::new(
+            when(
                 move || tab.get() == 0,
                 move || {
                     view().children((0..150).map(move |i| {
@@ -653,7 +654,7 @@ fn filter_view(st: State) -> impl IntoElement {
                 .child(text(move || format!("共 {} 条，显示前 100", st.total.get())).text_size(px(12.0)).text_color(MUTED)),
         )
         .child(
-            virtual_list(move || st.hits.with(Vec::len), move |at| {
+            nsh_core::element::list(move || st.hits.with(Vec::len), move |at| {
                 let items = items.clone();
                 let it = move || st.hits.with(|h| h.get(at.index()).map(|&i| items[i].clone()));
                 let it2 = it.clone();
