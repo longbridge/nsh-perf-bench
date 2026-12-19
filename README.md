@@ -137,6 +137,8 @@ python3 scripts/diag_report.py target/agents/x --counters --spans          # 诊
 
 ## 8. Linux 实测（2026-10-21）
 
+> The Linux run of 2026-12-18 (NSH 0.10.1 vs d3655d3, Intel Core Ultra 7 270K iGPU, 4K at 60 Hz) has been withdrawn until it is re-measured: on that host GPUI Fast rendered at about 30 fps and showed a 1.8 s push-to-frame median at 200 quotes a second, so its CPU numbers are not comparable, and the run used a different machine, GPU and refresh rate from the 2026-10-21 run below, with one repetition under the powersave governor.
+
 Intel Core i7-13700KF / Linux 7.2.8 / NVIDIA RTX 3060 Ti，Hyprland 0.56.2，3840×2160 @ 144Hz。NSH 跑在原生 GTK 4 后端，测试窗口浮动 1600×1000；4 种实现 × 4 个场景各一次完整阶段时长。CPU 单核满载为 100%，越低越好；耗时为 p50。
 
 | 指标 | 纯 TSX | TSX + Rust | NSH Rust | 纯 GPUI Fast |
