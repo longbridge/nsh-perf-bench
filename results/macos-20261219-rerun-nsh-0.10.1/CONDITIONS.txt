@@ -1,0 +1,9 @@
+Host: huacnlee-macbook, MacBook Pro (Mac15,3), Apple M3, 24 GB
+OS: macOS 27.2 (26B123)
+Display: built-in Liquid Retina XDR 3024x1964, ProMotion 120 Hz; screen is 1512x982 pt, smaller than the 1600x1000 test window, so windows may have been shrunk to fit
+Power: AC power, battery 100% charged; caffeinate -dimsu during the runs; screen unlocked, no user input for >= 10 minutes before each set
+Priority: every run launched through tools/interactive.sh (launchd gui job, normal interactive priority). A first set run at the daemon's Background priority was discarded: timer coalescing inflated latencies (e.g. select_row ~250 ms)
+Runs: 3 per implementation (scripts/run.sh 3), every timed program wrapped in `noop bench --` (other agents paused)
+Versions: NSH v0.10.1 (+ patches/nsh-0.10-perf-diagnostics.patch, macOS native frame hook); gpui-fast 0.1.23, gpui-fast-platform 0.1.23, gpui-component (gpui-kit) 1.0.0 (latest on crates.io on 2026-12-19)
+Before: repo main d3359cc, NSH d3655d3, same host, same session, right after
+Rerun (T-J0812): SCENARIOS="quotes interaction" only, same host and conditions, after the commit-version check fix. core = PR #3 branch 303bbd8 (frame-end comparison) in both trees; the previous NSH tree (d3655d3) uses nsh-002 with the engine's first-frame commit counted (eng_submits/eng_items), same as the 0.10.1 patch. Started 2026-12-19 07:16 (0.10.1, rust nsh hybrid rustui) and 07:40 (previous NSH, nsh hybrid rustui); HIDIdleTime > 6 hours before each set.

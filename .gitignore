@@ -15,3 +15,6 @@ results/*
 !results/macos-20261219-nsh-0.10.1/
 !results/macos-20261219-before-d3655d3/
 !results/macos-20261219-COMPARE.md
+!results/macos-20261219-rerun-nsh-0.10.1/
+!results/macos-20261219-rerun-before-d3655d3/
+!results/macos-20261219-rerun-COMPARE.md
