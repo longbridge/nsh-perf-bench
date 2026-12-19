@@ -25,7 +25,9 @@ Windows 的准备与运行脚本是 PowerShell 版，另需 PresentMon，见[第
 
 ## 2. 四种写法
 
-NSH 三种写法默认跑在**本平台的原生后端**上：Linux 是 `nsh-platform-linux`（GTK 4 控件、GSK 绘制、Pango 排版），macOS 是 `nsh-platform-macos`（AppKit、Core Animation、CoreText），Windows 是 `nsh-platform-windows`（Win32 窗口、Direct2D 绘制、DirectWrite 排版）。宿主在 `nsh-app/src/native_host.rs`。同样的写法跑在 `nsh-platform-gpui` 上作为对照：`BENCH_BACKEND=gpui`，`run.sh` 里的名字是 `nsh-gpui` / `hybrid-gpui` / `rustui-gpui`，报告列名加 `-gpui`。macOS 原生宿主已在 Mac 上冒烟跑通，完整数据待补（[第 9 节](#9-macos-原生宿主)）；macOS 与 Windows 宿主把测试窗口放在刷新率最高的屏幕上。
+NSH 三种写法默认跑在**本平台的原生后端**上：Linux 是 `nsh-platform-linux`（GTK 4 控件、GSK 绘制、Pango 排版），macOS 是 `nsh-platform-macos`（AppKit、Core Animation、CoreText），Windows 是 `nsh-platform-windows`（Win32 窗口、Direct2D 绘制、DirectWrite 排版）。宿主在 `nsh-app/src/native_host.rs`。同样的写法跑在 `nsh-platform-gpui` 上作为对照：单独的二进制 `bench-nsh-gpui`（`gpui` feature），`run.sh` 里的名字是 `nsh-gpui` / `hybrid-gpui` / `rustui-gpui`，报告列名加 `-gpui`。
+
+原生版 `bench-nsh` 像 `nsh package` 打出来的应用一样构建，体积和内存才接近用户拿到的 NSH 应用：只链接本平台的原生后端（GPUI 对照宿主在另一个二进制里，否则 NSH 核心会单态化两份）；不用 NSH 的默认 feature，只开 `nsh package` 给只用核心组件的应用保留的那些（Linux / Windows：`js`、`net`、`svg`、`webp`；macOS：`js`、`svg`）；只注册基准自己的 UI 集（`host/bench`），不注册没用到的 `nsh/base`。Linux 上 NSH v0.10.1 的 `bench-nsh` 由 100.9 MB 降到 30.8 MB。`scripts/setup.sh` 先构建 `bench-nsh-gpui`、再单独构建 `bench-nsh`：两个放进同一次 cargo 调用，feature 会合并，原生版就又把 GPUI 链进来了。macOS 原生宿主已在 Mac 上冒烟跑通，完整数据待补（[第 9 节](#9-macos-原生宿主)）；macOS 与 Windows 宿主把测试窗口放在刷新率最高的屏幕上。
 
 | `run.sh` 里的名字 | 报告列名 | 写法 | 代码 |
 |---|---|---|---|

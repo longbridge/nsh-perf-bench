@@ -16,8 +16,9 @@ for impl in $IM; do
   case "$impl" in
     rust) test -x target/release/bench-rust ;;
     nsh|hybrid) test -x target-nsh/release/bench-nsh && test -f nsh-app/out/app/bundle.nshc ;;
-    rustui|rustui-gpui) test -x target-nsh/release/bench-nsh ;;
-    nsh-gpui|hybrid-gpui) test -x target-nsh/release/bench-nsh && test -f nsh-app/out/app/bundle.nshc ;;
+    rustui) test -x target-nsh/release/bench-nsh ;;
+    rustui-gpui) test -x target-nsh/release/bench-nsh-gpui ;;
+    nsh-gpui|hybrid-gpui) test -x target-nsh/release/bench-nsh-gpui && test -f nsh-app/out/app/bundle.nshc ;;
     *) echo "未知实现：$impl" >&2; exit 1 ;;
   esac || { echo '缺少基准程序或 TSX 包，请先运行 scripts/setup.sh' >&2; exit 1; }
 done
@@ -43,7 +44,8 @@ def command(*args):
     return p.stdout.strip() if p.returncode == 0 else 'unavailable'
 files = ['Cargo.lock', 'nsh-app/Cargo.lock'] + sorted(str(p) for p in pathlib.Path('patches').glob('*.patch'))
 if 'rust' in impls.split(): files.append('target/release/bench-rust')
-if set(impls.split()) - {'rust'}: files.append('target-nsh/release/bench-nsh')
+if set(impls.split()) & {'nsh', 'hybrid', 'rustui'}: files.append('target-nsh/release/bench-nsh')
+if any(i.endswith('-gpui') and i != 'rust' for i in impls.split()): files.append('target-nsh/release/bench-nsh-gpui')
 if set(impls.split()) & {'nsh', 'hybrid', 'nsh-gpui', 'hybrid-gpui'}: files.append('nsh-app/out/app/bundle.nshc')
 meta = dict(platform=platform.platform(), system=platform.system(),
             memory_supported=platform.system() == 'Darwin',
@@ -71,9 +73,9 @@ for s in $SC; do
         hybrid) name=nsh-hybrid; mode=hybrid; cmd=(./target-nsh/release/bench-nsh nsh-app/out/app) ;;
         rustui) name=nsh-rust; mode=rustui; cmd=(./target-nsh/release/bench-nsh nsh-app/out/app) ;;
         # 对照：同样三种写法跑在 nsh-platform-gpui 上
-        nsh-gpui) name=nsh-tsx-gpui; cmd=(./target-nsh/release/bench-nsh nsh-app/out/app) ;;
-        hybrid-gpui) name=nsh-hybrid-gpui; mode=hybrid; cmd=(./target-nsh/release/bench-nsh nsh-app/out/app) ;;
-        rustui-gpui) name=nsh-rust-gpui; mode=rustui; cmd=(./target-nsh/release/bench-nsh nsh-app/out/app) ;;
+        nsh-gpui) name=nsh-tsx-gpui; cmd=(./target-nsh/release/bench-nsh-gpui nsh-app/out/app) ;;
+        hybrid-gpui) name=nsh-hybrid-gpui; mode=hybrid; cmd=(./target-nsh/release/bench-nsh-gpui nsh-app/out/app) ;;
+        rustui-gpui) name=nsh-rust-gpui; mode=rustui; cmd=(./target-nsh/release/bench-nsh-gpui nsh-app/out/app) ;;
       esac
       backend=native
       [[ $impl == *-gpui ]] && backend=gpui
