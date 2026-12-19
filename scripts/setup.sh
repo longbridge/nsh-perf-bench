@@ -22,6 +22,8 @@ cargo build --release --manifest-path vendor/nsh/Cargo.toml -p nsh-cli
 vendor/nsh/target/release/nsh build nsh-app/app/App.tsx -o nsh-app/out/app
 # 纯 Rust（gpui-kit）基准
 cargo build --release -p bench-rust
-# NSH 基准（纯 TSX / TSX + Rust 模块 / NSH Rust 界面 三种模式同一个二进制）
-CARGO_TARGET_DIR=target-nsh cargo build --release --manifest-path nsh-app/Cargo.toml
+# NSH 基准（纯 TSX / TSX + Rust 模块 / NSH Rust 界面 三种模式同一个二进制）。先构建 GPUI 对照版，
+# 再单独构建原生版：同一次 cargo 调用里 feature 会合并，原生版就会把 GPUI 也链进来
+CARGO_TARGET_DIR=target-nsh cargo build --release --manifest-path nsh-app/Cargo.toml --features gpui --bin bench-nsh-gpui
+CARGO_TARGET_DIR=target-nsh cargo build --release --manifest-path nsh-app/Cargo.toml --bin bench-nsh
 echo "准备完成。冒烟：BENCH_QUICK=1 scripts/run.sh 1（约 5 分钟）；正式：scripts/run.sh 3（约 50 分钟）。跑的时候亮屏、不要操作电脑"

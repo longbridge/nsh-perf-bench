@@ -22,7 +22,7 @@ pub fn run(driver: Arc<Driver>, bundle_path: PathBuf, registry: nsh_core::prelud
     use nsh_platform_linux::gtk4::{self as gtk, gdk, glib, prelude::*};
     use nsh_platform_linux::{App, AppOptions, AppView, Bundle, Root};
 
-    nsh_platform_linux::set_ui_sets(vec![nsh_base::registry(), registry]);
+    nsh_platform_linux::set_ui_sets(vec![registry]);
     let app = gtk::Application::builder()
         .application_id("org.example.nsh.perfbench")
         .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
@@ -139,7 +139,7 @@ pub fn run(driver: Arc<Driver>, bundle_path: PathBuf, registry: nsh_core::prelud
             d.metrics.on_present(end);
         }
     });
-    nsh_platform_macos::set_ui_sets(vec![nsh_base::registry(), registry]);
+    nsh_platform_macos::set_ui_sets(vec![registry]);
 
     let mtm = MainThreadMarker::new().expect("main thread");
     let app = NSApplication::sharedApplication(mtm);
@@ -194,7 +194,7 @@ pub fn run(driver: Arc<Driver>, bundle_path: PathBuf, registry: nsh_core::prelud
 /// 显示的节奏由外部 PresentMon 采集（scripts/run-windows.ps1、scripts/presentmon_join.py）
 #[cfg(windows)]
 pub fn run(driver: Arc<Driver>, bundle_path: PathBuf, registry: nsh_core::prelude::Registry) {
-    nsh_platform_windows::set_ui_sets(vec![nsh_base::registry(), registry]);
+    nsh_platform_windows::set_ui_sets(vec![registry]);
     // 与 nsh_platform_windows::run_app 相同：窗口与消息循环在专门的 UI 线程上，线程结束时释放
     // 图形设备等线程局部资源（放到进程退出时释放会得到异常的退出码）
     let ui = std::thread::Builder::new().name("nsh-ui".into()).stack_size(8 << 20).spawn(move || win::run(driver, bundle_path));

@@ -5,6 +5,7 @@
 //! BENCH_MODE=hybrid：同一个二进制跑"TSX 界面 + Rust 模块"路线。行情在 Rust 侧合并（同一批内同一标的只保留最新值）
 //! 并格式化成显示用字符串；计算、过滤、详情字段也在 Rust 里做，JS 只负责写 signal 和渲染。
 
+#[cfg(not(feature = "gpui"))]
 mod native_host;
 mod rustui;
 
@@ -18,7 +19,9 @@ use bench_core::{Batch, Driver};
 use futures::StreamExt;
 use nsh_core::prelude::*;
 use nsh_core::prelude::Registry;
+#[cfg(feature = "gpui")]
 use nsh_platform_gpui::gpui::{self, AppContext as _, Bounds, Focusable as _, TitlebarOptions, WindowBounds, WindowOptions, px, size};
+#[cfg(feature = "gpui")]
 use nsh_platform_gpui::{App as NshApp, AppOptions, AppView, Bundle};
 
 static DRIVER: OnceLock<Arc<Driver>> = OnceLock::new();
@@ -469,14 +472,14 @@ fn main() {
     let bundle_path: PathBuf = std::env::args_os().nth(1).map(PathBuf::from).unwrap_or_else(|| "out/app".into());
     let bundle_path = if bundle_path.is_dir() { bundle_path.join("bundle.nshc") } else { bundle_path };
 
-    if gpui_backend() {
-        run_gpui(driver, bundle_path);
-    } else {
-        native_host::run(driver, bundle_path, registry());
-    }
+    #[cfg(feature = "gpui")]
+    run_gpui(driver, bundle_path);
+    #[cfg(not(feature = "gpui"))]
+    native_host::run(driver, bundle_path, registry());
 }
 
 /// nsh-platform-gpui 宿主：帧指标来自 GPUI profiler
+#[cfg(feature = "gpui")]
 fn run_gpui(driver: Arc<Driver>, bundle_path: PathBuf) {
     gpui::profiler::set_trace_enabled(true);
     nsh_platform_gpui::set_ui_sets(vec![nsh_base::registry(), registry()]);

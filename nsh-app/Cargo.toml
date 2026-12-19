@@ -6,30 +6,46 @@ publish = false
 
 [workspace]
 
+[[bin]]
+name = "bench-nsh"
+path = "src/main.rs"
+
+# NSH 跑在 nsh-platform-gpui 上的对照程序：单独的二进制，原生版 bench-nsh 不链接 GPUI
+#（两个宿主在一个二进制里会把 NSH 核心单态化两份，二进制约多 32 MB）
+[[bin]]
+name = "bench-nsh-gpui"
+path = "src/main.rs"
+required-features = ["gpui"]
+
+[features]
+gpui = ["dep:nsh-platform-gpui", "dep:nsh-base", "dep:gpui_platform", "dep:gpui-fast"]
+
 [dependencies]
 bench-core = { path = "../core" }
 # NSH：v0.10.1（与 crates.io 0.10.1 同源）+ 诊断补丁，由 scripts/setup.sh 准备到 vendor/nsh
 # 不要默认的 webview（经 webkit2gtk 链接 GTK 3，与原生后端的 GTK 4 冲突）
-nsh-platform-gpui = { path = "../vendor/nsh/crates/gpui/nsh-platform-gpui", default-features = false, features = ["js", "runtime-shaders"] }
+nsh-platform-gpui = { path = "../vendor/nsh/crates/gpui/nsh-platform-gpui", default-features = false, features = ["js", "runtime-shaders"], optional = true }
 nsh-core = { path = "../vendor/nsh/crates/nsh-core" }
-nsh-base = { path = "../vendor/nsh/crates/nsh-base" }
-gpui_platform = { package = "gpui-fast-platform", version = "0.1.23", default-features = false, features = ["font-kit"] }
+nsh-base = { path = "../vendor/nsh/crates/nsh-base", optional = true }
+gpui_platform = { package = "gpui-fast-platform", version = "0.1.23", default-features = false, features = ["font-kit"], optional = true }
 # 打开 GPUI profiler（与 Rust 版同一套帧指标）
-gpui-fast = { version = "0.1.23", default-features = false, features = ["profiler"] }
+gpui-fast = { version = "0.1.23", default-features = false, features = ["profiler"], optional = true }
 futures = "0.3"
 serde_json = "1"
 env_logger = "0.11"
 log = "0.4"
 
-# NSH 原生后端（默认，Linux / macOS / Windows）；nsh-platform-gpui 用 BENCH_BACKEND=gpui 作对照
+# NSH 原生后端（Linux / macOS / Windows）。像 `nsh package` 打出来的应用一样构建：不要默认 feature，
+# 只留它给只用核心组件的应用保留的那些（nsh-cli native_features.rs：Linux / Windows 为 js、net、svg、webp，
+# macOS 没有 net、webp 这两个 feature）
 [target.'cfg(target_os = "linux")'.dependencies]
-nsh-platform-linux = { path = "../vendor/nsh/crates/nsh-platform-linux" }
+nsh-platform-linux = { path = "../vendor/nsh/crates/nsh-platform-linux", default-features = false, features = ["js", "net", "svg", "webp"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-nsh-platform-macos = { path = "../vendor/nsh/crates/nsh-platform-macos" }
+nsh-platform-macos = { path = "../vendor/nsh/crates/nsh-platform-macos", default-features = false, features = ["js", "svg"] }
 
 [target.'cfg(windows)'.dependencies]
-nsh-platform-windows = { path = "../vendor/nsh/crates/nsh-platform-windows" }
+nsh-platform-windows = { path = "../vendor/nsh/crates/nsh-platform-windows", default-features = false, features = ["js", "net", "svg", "webp"] }
 
 [profile.release]
 opt-level = 3
